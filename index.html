@@ -1,0 +1,805 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>DocSmith: Marketing a Product That Kept Changing</title>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap");
+
+      :root {
+        --bg: #0E1014;
+        --sf: rgba(255, 255, 255, 0.03);
+        --sf2: rgba(255, 255, 255, 0.06);
+        --bd: rgba(255, 255, 255, 0.08);
+        --bd2: rgba(255, 255, 255, 0.12);
+        --tx: #eef2f7;
+        --dim: #b0bece;
+        --mut: #8494a7;
+        --ac: #3be0c6;
+        --acg: rgba(59, 224, 198, 0.10);
+        --ac2: rgba(59, 224, 198, 0.25);
+        --cy: #38bdf8;
+        --cyg: rgba(56, 189, 248, 0.10);
+        --pu: #8b5cf6;
+        --pug: rgba(139, 92, 246, 0.10);
+        --gn: #34d399;
+        --gng: rgba(52, 211, 153, 0.08);
+        --am: #fbbf24;
+        --amg: rgba(251, 191, 36, 0.08);
+        --rd: #f87171;
+        --rdg: rgba(248, 113, 113, 0.08);
+        --r: 12px;
+        --r2: 8px;
+      }
+
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      body {
+        font-family: "DM Sans", sans-serif;
+        background: var(--bg);
+        color: var(--tx);
+        overflow: hidden;
+        height: 100dvh;
+        -webkit-font-smoothing: antialiased;
+      }
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background:
+          radial-gradient(ellipse 80% 60% at 50% 0%, rgba(59,224,198,0.04) 0%, transparent 60%),
+          radial-gradient(ellipse 60% 50% at 80% 100%, rgba(139,92,246,0.03) 0%, transparent 50%);
+        pointer-events: none; z-index: 0;
+      }
+      body::after {
+        content: "";
+        position: fixed; inset: 0; opacity: 0.35;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='.04'/%3E%3C/svg%3E");
+        pointer-events: none; z-index: 0;
+      }
+
+      .deck { height: 100dvh; display: grid; grid-template-rows: 1fr auto; position: relative; z-index: 1; }
+      .slide-area { overflow: hidden; position: relative; }
+      .slide {
+        position: absolute; inset: 0;
+        display: flex; flex-direction: column; justify-content: center;
+        padding: 4vh 6vw;
+        opacity: 0; transform: translateX(40px);
+        transition: opacity .45s ease, transform .45s ease;
+        pointer-events: none;
+      }
+      .slide.active { opacity: 1; transform: translateX(0); pointer-events: auto; }
+
+      .nav {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 10px 24px;
+        border-top: 1px solid var(--bd);
+        background: rgba(14,16,20,0.85);
+        backdrop-filter: blur(12px);
+        font-size: 13px;
+      }
+      .nav-dots { display: flex; gap: 6px; }
+      .nav-dot {
+        width: 8px; height: 8px; border-radius: 50%;
+        background: var(--sf2); border: 1px solid var(--bd2);
+        cursor: pointer; transition: all .2s;
+      }
+      .nav-dot.active { background: var(--ac); border-color: var(--ac); transform: scale(1.25); }
+      .nav-arrows { display: flex; gap: 8px; }
+      .nav-arrows button {
+        background: var(--sf2); border: 1px solid var(--bd);
+        color: var(--dim); border-radius: var(--r2);
+        width: 34px; height: 34px; cursor: pointer;
+        display: grid; place-items: center;
+        font-size: 16px; transition: all .15s;
+      }
+      .nav-arrows button:hover { background: var(--bd); color: var(--tx); }
+      .nav-count { color: var(--mut); font-variant-numeric: tabular-nums; }
+
+      h1 { font-family: "Sora", sans-serif; font-size: clamp(2rem, 4.5vw, 3.2rem); font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; }
+      h2 { font-family: "Sora", sans-serif; font-size: clamp(1.5rem, 3vw, 2.2rem); font-weight: 600; line-height: 1.2; letter-spacing: -0.01em; }
+      h3 { font-family: "Sora", sans-serif; font-size: clamp(1rem, 1.6vw, 1.3rem); font-weight: 600; line-height: 1.3; }
+      .kicker {
+        font-family: "Sora", sans-serif;
+        font-size: 0.75rem; font-weight: 600;
+        text-transform: uppercase; letter-spacing: 0.12em;
+        color: var(--ac); margin-bottom: 12px;
+      }
+      .subtitle { color: var(--dim); font-size: clamp(0.95rem, 1.4vw, 1.1rem); line-height: 1.6; margin-top: 14px; max-width: 680px; }
+      .big-quote {
+        font-family: "Sora", sans-serif;
+        font-size: clamp(1.2rem, 2.5vw, 1.8rem);
+        font-weight: 500; line-height: 1.4;
+        color: var(--tx);
+        border-left: 3px solid var(--ac);
+        padding-left: 24px;
+        max-width: 720px;
+      }
+      .emphasis { color: var(--ac); }
+      .emphasis-cy { color: var(--cy); }
+      .emphasis-pu { color: var(--pu); }
+      .emphasis-am { color: var(--am); }
+      .emphasis-rd { color: var(--rd); }
+
+      .card {
+        background: var(--sf);
+        border: 1px solid var(--bd);
+        border-radius: var(--r);
+        padding: 22px;
+      }
+      .card-accent { border-color: var(--ac2); background: var(--acg); }
+      .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+      .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; }
+      .grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 14px; }
+      .split { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; align-items: center; }
+
+      .stat { text-align: center; padding: 18px; }
+      .stat-value { font-family: "Sora", sans-serif; font-size: clamp(1.6rem, 2.5vw, 2.2rem); font-weight: 700; color: var(--ac); }
+      .stat-label { font-size: 0.8rem; color: var(--mut); margin-top: 4px; }
+
+      .phase-num { font-family: "Sora", sans-serif; font-size: 0.65rem; font-weight: 700; color: var(--ac); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 6px; }
+      .phase-title { font-family: "Sora", sans-serif; font-size: 0.9rem; font-weight: 600; margin-bottom: 4px; }
+      .phase-desc { font-size: 0.78rem; color: var(--dim); line-height: 1.4; }
+
+      .checklist { list-style: none; padding: 0; }
+      .checklist li { padding: 7px 0; border-bottom: 1px solid var(--bd); color: var(--dim); font-size: 0.9rem; display: flex; gap: 10px; align-items: flex-start; }
+      .checklist li::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--ac); margin-top: 6px; flex-shrink: 0; }
+
+      .arrow-list { list-style: none; padding: 0; }
+      .arrow-list li { padding: 5px 0; color: var(--dim); font-size: 0.85rem; display: flex; gap: 8px; }
+      .arrow-list li::before { content: "\2192"; color: var(--ac); flex-shrink: 0; }
+
+      .fade-group > * { opacity: 0; transform: translateY(12px); }
+      .active .fade-group > * { opacity: 1; transform: translateY(0); }
+      .active .fade-group > *:nth-child(1) { transition: all .4s ease .1s; }
+      .active .fade-group > *:nth-child(2) { transition: all .4s ease .2s; }
+      .active .fade-group > *:nth-child(3) { transition: all .4s ease .3s; }
+      .active .fade-group > *:nth-child(4) { transition: all .4s ease .4s; }
+      .active .fade-group > *:nth-child(5) { transition: all .4s ease .5s; }
+      .active .fade-group > *:nth-child(6) { transition: all .4s ease .6s; }
+
+      .chart-container { display: flex; justify-content: center; margin-top: 16px; }
+      .chart-container svg { max-width: 100%; height: auto; }
+
+      .footnote { font-size: 0.72rem; color: var(--mut); margin-top: 12px; }
+
+      .logo-grid { display: flex; gap: 28px; align-items: center; justify-content: center; flex-wrap: wrap; }
+      .logo-item {
+        font-family: "Sora", sans-serif;
+        font-size: 1.2rem; font-weight: 700;
+        color: var(--dim); opacity: 0.7;
+        padding: 14px 22px;
+        border: 1px solid var(--bd);
+        border-radius: var(--r);
+        background: var(--sf);
+      }
+
+      .section-label {
+        display: inline-block;
+        font-family: "Sora", sans-serif;
+        font-size: 0.6rem; font-weight: 700;
+        text-transform: uppercase; letter-spacing: 0.15em;
+        padding: 3px 10px; border-radius: 4px;
+        margin-bottom: 14px;
+      }
+      .sl-build { background: rgba(56,189,248,0.12); color: var(--cy); }
+      .sl-story { background: rgba(139,92,246,0.12); color: var(--pu); }
+      .sl-market { background: rgba(251,191,36,0.12); color: var(--am); }
+      .sl-proof { background: rgba(59,224,198,0.12); color: var(--ac); }
+
+      /* Version badge */
+      .v-badge {
+        display: inline-block;
+        font-family: "Sora", sans-serif;
+        font-size: 0.7rem; font-weight: 700;
+        padding: 3px 10px; border-radius: 20px;
+        letter-spacing: 0.05em;
+      }
+
+      @media (max-width: 900px) {
+        .grid-2, .grid-3, .grid-4, .split { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="deck">
+      <div class="slide-area">
+
+        <!-- S1: Title -->
+        <div class="slide active" data-slide="1">
+          <div class="fade-group">
+            <div class="kicker">AIGNE DocSmith &middot; A Marketing Retrospective</div>
+            <h1>How We Marketed a Product<br>That <span class="emphasis">Kept Changing</span></h1>
+            <p class="subtitle">Three positioning rewrites. A pivot from tech framing to business pain. An international market entry. A content engine that became the channel. This is the DocSmith 0&rarr;1 GTM story.</p>
+            <div style="margin-top:32px; display:flex; gap:24px; align-items:center; flex-wrap:wrap;">
+              <div style="font-size:0.85rem; color:var(--mut);">Matt McKinney &middot; CEO, AIGNE</div>
+              <div style="width:1px; height:20px; background:var(--bd2);"></div>
+              <div style="font-size:0.85rem; color:var(--mut);">An ArcBlock Company</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- S2: V1 — "Never Write Docs Again" -->
+        <div class="slide" data-slide="2">
+          <div class="fade-group">
+            <div class="sl-build section-label">Build</div>
+            <div class="kicker">V1 &middot; The First Story We Told</div>
+            <h2>"<span class="emphasis-cy">Never Write Docs Again.</span>"</h2>
+            <p class="subtitle">Pure tech framing. The pitch was mechanical: point DocSmith at a repo, get docs out. CLI command. Automation story. Developer-to-developer.</p>
+            <div class="split" style="margin-top:24px;">
+              <div>
+                <div class="card" style="border-left:3px solid var(--cy);">
+                  <div class="v-badge" style="background:rgba(56,189,248,0.15); color:var(--cy); margin-bottom:12px;">V1 Messaging</div>
+                  <ul class="arrow-list">
+                    <li>Repo analysis &rarr; intelligent structure &rarr; auto-generation</li>
+                    <li>API references, full guides, always-on sync</li>
+                    <li>One command: <code style="color:var(--cy); background:rgba(56,189,248,0.1); padding:2px 6px; border-radius:4px; font-size:0.8rem;">aigne doc generate</code></li>
+                    <li>Core loop: scan &rarr; generate &rarr; sync &rarr; deploy</li>
+                  </ul>
+                </div>
+                <div style="margin-top:16px; padding:12px 16px; border:1px solid var(--rdg); border-radius:var(--r2); background:var(--rdg);">
+                  <p style="color:var(--rd); font-size:0.85rem; font-weight:500;">What went wrong: Every AI company shipped the same thing. Undifferentiated. Compared to Mintlify, ReadMe, Notion AI docs. Commodity.</p>
+                </div>
+              </div>
+              <div class="card" style="text-align:center; padding:28px;">
+                <div style="font-family:Sora; font-size:0.8rem; color:var(--mut); margin-bottom:16px;">THE PRODUCT WORKED. THE POSITIONING DIDN'T.</div>
+                <svg viewBox="0 0 260 180" style="max-width:260px; width:100%;">
+                  <text x="130" y="16" text-anchor="middle" fill="#8494a7" font-family="Sora" font-size="9" font-weight="600">CROWDED MARKET</text>
+                  <path d="M20 160 Q70 150, 120 128 Q170 105, 220 90 Q240 86, 250 84" stroke="#f87171" stroke-width="1.5" fill="none" opacity="0.3"/>
+                  <path d="M20 168 Q70 155, 120 135 Q170 112, 220 93 Q240 88, 250 86" stroke="#fbbf24" stroke-width="1.5" fill="none" opacity="0.3"/>
+                  <path d="M20 155 Q70 148, 120 130 Q170 108, 220 91 Q240 87, 250 85" stroke="#8b5cf6" stroke-width="1.5" fill="none" opacity="0.3"/>
+                  <path d="M20 162 Q70 152, 120 132 Q170 110, 220 92 Q240 87, 250 85" stroke="#38bdf8" stroke-width="1.5" fill="none" opacity="0.3"/>
+                  <text x="130" y="105" text-anchor="middle" fill="#f87171" font-family="Sora" font-size="11" font-weight="600" opacity="0.8">All converging</text>
+                  <text x="130" y="120" text-anchor="middle" fill="#f87171" font-family="Sora" font-size="9" opacity="0.6">same features, same pitch</text>
+                  <line x1="15" y1="170" x2="255" y2="170" stroke="#8494a7" stroke-width="0.4" opacity="0.3"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- S3: V2 — Engineering Debt/Tax Framing -->
+        <div class="slide" data-slide="3">
+          <div class="fade-group">
+            <div class="sl-story section-label">Story</div>
+            <div class="kicker">V2 &middot; Reframe #1 &mdash; Docs as Engineering Tax</div>
+            <h2>From "tool" to "<span class="emphasis-pu">documentation is costing you money</span>."</h2>
+            <p class="subtitle">Shifted from feature-selling to pain-framing. Positioned stale docs as an engineering tax: time lost, bugs shipped, slow onboarding. Better &mdash; but still too technical for executives.</p>
+            <div class="grid-2" style="margin-top:24px;">
+              <div class="card">
+                <div class="v-badge" style="background:rgba(139,92,246,0.15); color:var(--pu); margin-bottom:12px;">V2 Messaging</div>
+                <div class="grid-2" style="gap:12px;">
+                  <div>
+                    <div style="font-family:Sora; font-size:2rem; font-weight:700; color:var(--rd);">5+</div>
+                    <div style="font-size:0.75rem; color:var(--mut);">hours/week per dev on docs</div>
+                  </div>
+                  <div>
+                    <div style="font-family:Sora; font-size:2rem; font-weight:700; color:var(--rd);">30%</div>
+                    <div style="font-size:0.75rem; color:var(--mut);">more support tickets from drift</div>
+                  </div>
+                </div>
+                <p style="color:var(--dim); font-size:0.85rem; margin-top:16px; line-height:1.5;">Pitch: docs = engineering tax &rarr; DocSmith turns that tax into an asset via intelligent analysis, always-current sync, zero config, global-ready output.</p>
+              </div>
+              <div>
+                <div class="card" style="margin-bottom:12px; border-left:3px solid var(--am);">
+                  <h3 style="font-size:0.9rem; margin-bottom:6px;">What improved</h3>
+                  <p style="color:var(--dim); font-size:0.8rem; line-height:1.5;">Pain-based story resonated with engineering leaders. Created urgency. ROI language started landing.</p>
+                </div>
+                <div class="card" style="border-left:3px solid var(--rd);">
+                  <h3 style="font-size:0.9rem; margin-bottom:6px;">What still didn't work</h3>
+                  <p style="color:var(--dim); font-size:0.8rem; line-height:1.5;">Pure tech framing limited the buyer. Couldn't get to exec level. Sounded like "better grep for docs." Needed a broader frame.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- S4: V3 — Knowledge Fabric (the breakthrough) -->
+        <div class="slide" data-slide="4">
+          <div class="fade-group">
+            <div class="sl-story section-label">Story</div>
+            <div class="kicker">V3 &middot; The Breakthrough &mdash; Knowledge Fabric</div>
+            <h2>"Every business has a <span class="emphasis">Knowledge Fabric</span>.<br>Yours is <span class="emphasis-rd">broken</span>."</h2>
+            <p class="subtitle">This was the framing that stuck. Shifted from "docs are a problem" to "product truth is fragmented across every surface, and that's the real cost."</p>
+            <div class="split" style="margin-top:20px;">
+              <div>
+                <div class="card card-accent">
+                  <div class="v-badge" style="background:rgba(59,224,198,0.2); color:var(--ac); margin-bottom:12px;">V3 Messaging</div>
+                  <ul class="checklist">
+                    <li>Knowledge Fabric = trusted source connecting teams, partners, customers</li>
+                    <li>Breaks via: time to write, security risk (code leaves VPC), content drift</li>
+                    <li>"Drift = Silent Tax" &mdash; the phrase that landed in every pitch</li>
+                    <li>Re-weave with Knowledge Ops: Analyze safely &rarr; Generate &rarr; Publish &amp; Sync</li>
+                    <li>Self-healing per commit. One truth, every surface.</li>
+                  </ul>
+                </div>
+              </div>
+              <div>
+                <svg viewBox="0 0 280 240" style="max-width:280px; width:100%;">
+                  <circle cx="140" cy="120" r="36" fill="rgba(59,224,198,0.12)" stroke="#3be0c6" stroke-width="2"/>
+                  <text x="140" y="115" text-anchor="middle" fill="#3be0c6" font-family="Sora" font-size="9" font-weight="600">Product</text>
+                  <text x="140" y="130" text-anchor="middle" fill="#3be0c6" font-family="Sora" font-size="9" font-weight="600">Truth</text>
+                  <circle cx="55" cy="38" r="20" fill="rgba(56,189,248,0.1)" stroke="#38bdf8" stroke-width="1.2"/>
+                  <text x="55" y="41" text-anchor="middle" fill="#38bdf8" font-family="DM Sans" font-size="7">Code</text>
+                  <circle cx="225" cy="38" r="20" fill="rgba(56,189,248,0.1)" stroke="#38bdf8" stroke-width="1.2"/>
+                  <text x="225" y="41" text-anchor="middle" fill="#38bdf8" font-family="DM Sans" font-size="7">APIs</text>
+                  <circle cx="25" cy="140" r="20" fill="rgba(56,189,248,0.1)" stroke="#38bdf8" stroke-width="1.2"/>
+                  <text x="25" y="143" text-anchor="middle" fill="#38bdf8" font-family="DM Sans" font-size="7">Specs</text>
+                  <circle cx="255" cy="140" r="20" fill="rgba(56,189,248,0.1)" stroke="#38bdf8" stroke-width="1.2"/>
+                  <text x="255" y="143" text-anchor="middle" fill="#38bdf8" font-family="DM Sans" font-size="7">Tickets</text>
+                  <circle cx="55" cy="215" r="20" fill="rgba(139,92,246,0.1)" stroke="#8b5cf6" stroke-width="1.2"/>
+                  <text x="55" y="218" text-anchor="middle" fill="#8b5cf6" font-family="DM Sans" font-size="7">Docs</text>
+                  <circle cx="140" cy="222" r="20" fill="rgba(139,92,246,0.1)" stroke="#8b5cf6" stroke-width="1.2"/>
+                  <text x="140" y="225" text-anchor="middle" fill="#8b5cf6" font-family="DM Sans" font-size="7">Web</text>
+                  <circle cx="225" cy="215" r="20" fill="rgba(139,92,246,0.1)" stroke="#8b5cf6" stroke-width="1.2"/>
+                  <text x="225" y="218" text-anchor="middle" fill="#8b5cf6" font-family="DM Sans" font-size="7">Launch</text>
+                  <line x1="72" y1="52" x2="110" y2="92" stroke="#38bdf8" stroke-width="0.8" opacity="0.35"/>
+                  <line x1="208" y1="52" x2="170" y2="92" stroke="#38bdf8" stroke-width="0.8" opacity="0.35"/>
+                  <line x1="43" y1="132" x2="106" y2="122" stroke="#38bdf8" stroke-width="0.8" opacity="0.35"/>
+                  <line x1="237" y1="132" x2="174" y2="122" stroke="#38bdf8" stroke-width="0.8" opacity="0.35"/>
+                  <line x1="122" y1="152" x2="70" y2="200" stroke="#8b5cf6" stroke-width="0.8" opacity="0.35"/>
+                  <line x1="140" y1="156" x2="140" y2="202" stroke="#8b5cf6" stroke-width="0.8" opacity="0.35"/>
+                  <line x1="158" y1="152" x2="210" y2="200" stroke="#8b5cf6" stroke-width="0.8" opacity="0.35"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- S5: Dual-Audience Strategy -->
+        <div class="slide" data-slide="5">
+          <div class="fade-group">
+            <div class="sl-story section-label">Story</div>
+            <div class="kicker">GTM Decision</div>
+            <h2>One product. <span class="emphasis-pu">Two completely different stories.</span></h2>
+            <p class="subtitle">Developers and executives need DocSmith for different reasons. We built a toggle, not a compromise.</p>
+            <div class="grid-2" style="margin-top:24px;">
+              <div class="card" style="border-left:3px solid var(--cy);">
+                <div style="font-family:Sora; font-size:0.65rem; font-weight:700; color:var(--cy); text-transform:uppercase; letter-spacing:0.1em; margin-bottom:10px;">Technical Audience</div>
+                <h3 style="font-size:1rem; margin-bottom:8px;">"Docs that commit when you do."</h3>
+                <p style="color:var(--dim); font-size:0.82rem; line-height:1.5;">Continuous AI-generated documentation from your repo &mdash; synced, diffable, secure. Pipeline: parse &rarr; draft &rarr; human review &rarr; auto-diff. Self-hosted for data sovereignty.</p>
+                <p style="font-size:0.75rem; color:var(--mut); margin-top:10px;">CTA: Watch Workflow. Calculate ROI.</p>
+              </div>
+              <div class="card" style="border-left:3px solid var(--pu);">
+                <div style="font-family:Sora; font-size:0.65rem; font-weight:700; color:var(--pu); text-transform:uppercase; letter-spacing:0.1em; margin-bottom:10px;">Executive Audience</div>
+                <h3 style="font-size:1rem; margin-bottom:8px;">"Your Living Knowledge Fabric."</h3>
+                <p style="color:var(--dim); font-size:0.82rem; line-height:1.5;">Keep every stakeholder &mdash; employees, partners, AI agents &mdash; working from the same trusted source of truth. Consistency builds trust. Clarity accelerates delivery. Continuity reduces risk.</p>
+                <p style="font-size:0.75rem; color:var(--mut); margin-top:10px;">CTA: Start 30-Day Pilot.</p>
+              </div>
+            </div>
+            <div class="card" style="margin-top:16px; padding:14px 20px; text-align:center;">
+              <span style="font-size:0.85rem; color:var(--dim);">Landing page ships with a <span style="color:var(--pu);">Tech / Non-Tech toggle</span>. Same product, different entry points. The toggle was the positioning decision made tangible.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- S6: Eating Our Own Cooking -->
+        <div class="slide" data-slide="6">
+          <div class="fade-group">
+            <div class="sl-market section-label">Channel</div>
+            <div class="kicker">The Marketing Engine</div>
+            <h2>The product <span class="emphasis-am">is</span> the marketing channel.</h2>
+            <p class="subtitle">We used DocSmith to generate the content that markets DocSmith. The system feeding itself.</p>
+            <div class="grid-3" style="margin-top:20px;">
+              <div class="card">
+                <h3 style="color:var(--am); margin-bottom:8px; font-size:0.95rem;">Showcase Site</h3>
+                <p style="color:var(--dim); font-size:0.8rem; line-height:1.5;">docsmith.aigne.io &mdash; EN + JA. Live doc sets for AIGNE Framework, Hub, WebSmith, CLI. All generated by DocSmith. Every link on the landing page points to real output.</p>
+              </div>
+              <div class="card">
+                <h3 style="color:var(--am); margin-bottom:8px; font-size:0.95rem;">DocSmith Daily</h3>
+                <p style="color:var(--dim); font-size:0.8rem; line-height:1.5;">Autonomous pipeline: discovers open-source repos daily, generates full doc sets (EN + ZH + JA), publishes. Continuous content at scale. SEO flywheel.</p>
+              </div>
+              <div class="card">
+                <h3 style="color:var(--am); margin-bottom:8px; font-size:0.95rem;">Landing Page</h3>
+                <p style="color:var(--dim); font-size:0.8rem; line-height:1.5;">ROI calculator ($168 FLR &times; 4h/wk &times; team). Interactive workflow. Tech/Non-Tech toggle. 30-day pilot CTA. Designed for conversion.</p>
+              </div>
+            </div>
+            <div class="card" style="margin-top:14px; padding:14px 20px; text-align:center; border-color:var(--amg);">
+              <span style="font-size:0.85rem; color:var(--dim);"><span style="color:var(--am);">The loop:</span> DocSmith generates content &rarr; content ranks on Google &rarr; Google drives discovery &rarr; discovery drives pilots &rarr; pilots validate the product &rarr; validated product generates more content</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- S7: The Hockey Stick -->
+        <div class="slide" data-slide="7">
+          <div class="fade-group">
+            <div class="sl-proof section-label">Proof</div>
+            <div class="kicker">Growth Evidence</div>
+            <h2>The content engine <span class="emphasis">worked</span>.</h2>
+            <p class="subtitle">Google Search Console, March 2025 &ndash; March 2026. Flat for 8 months while we built. Then the flywheel kicked in.</p>
+            <div class="chart-container">
+              <svg viewBox="0 0 900 300" style="max-width:900px; width:100%;">
+                <line x1="60" y1="35" x2="60" y2="240" stroke="#8494a7" stroke-width="0.3"/>
+                <line x1="60" y1="240" x2="860" y2="240" stroke="#8494a7" stroke-width="0.3"/>
+                <line x1="60" y1="188" x2="860" y2="188" stroke="#8494a7" stroke-width="0.15" stroke-dasharray="4"/>
+                <line x1="60" y1="136" x2="860" y2="136" stroke="#8494a7" stroke-width="0.15" stroke-dasharray="4"/>
+                <line x1="60" y1="84" x2="860" y2="84" stroke="#8494a7" stroke-width="0.15" stroke-dasharray="4"/>
+                <text x="52" y="244" text-anchor="end" fill="#8494a7" font-family="DM Sans" font-size="9">0</text>
+                <text x="52" y="192" text-anchor="end" fill="#8494a7" font-family="DM Sans" font-size="9">7.5K</text>
+                <text x="52" y="140" text-anchor="end" fill="#8494a7" font-family="DM Sans" font-size="9">15K</text>
+                <text x="52" y="88" text-anchor="end" fill="#8494a7" font-family="DM Sans" font-size="9">23K</text>
+                <text x="100" y="258" text-anchor="middle" fill="#8494a7" font-family="DM Sans" font-size="9">Mar 25</text>
+                <text x="260" y="258" text-anchor="middle" fill="#8494a7" font-family="DM Sans" font-size="9">Jun 25</text>
+                <text x="420" y="258" text-anchor="middle" fill="#8494a7" font-family="DM Sans" font-size="9">Sep 25</text>
+                <text x="560" y="258" text-anchor="middle" fill="#8494a7" font-family="DM Sans" font-size="9">Nov 25</text>
+                <text x="720" y="258" text-anchor="middle" fill="#8494a7" font-family="DM Sans" font-size="9">Jan 26</text>
+                <text x="845" y="258" text-anchor="middle" fill="#8494a7" font-family="DM Sans" font-size="9">Mar 26</text>
+                <path d="M80 238 L160 236 L240 235 L310 234 L370 235 L420 233 L460 232 L500 228 L530 222 L555 208 L580 190 L610 175 L640 166 L670 150 L700 136 L730 126 L755 116 L775 128 L795 106 L815 96 L835 80 L852 56" fill="none" stroke="#8b5cf6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M80 238 L160 237 L240 237 L310 236 L370 237 L420 236 L460 235 L500 232 L530 228 L555 220 L580 210 L610 202 L640 196 L670 188 L700 180 L730 175 L755 170 L775 182 L795 166 L815 162 L835 150 L852 136" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <line x1="540" y1="42" x2="540" y2="240" stroke="#fbbf24" stroke-width="1" stroke-dasharray="6,4" opacity="0.5"/>
+                <text x="545" y="39" fill="#fbbf24" font-family="Sora" font-size="9" font-weight="600">Content engine kicks in</text>
+                <rect x="60" y="274" width="12" height="3" rx="1.5" fill="#8b5cf6"/>
+                <text x="78" y="278" fill="#8494a7" font-family="DM Sans" font-size="9">Impressions</text>
+                <rect x="155" y="274" width="12" height="3" rx="1.5" fill="#38bdf8"/>
+                <text x="173" y="278" fill="#8494a7" font-family="DM Sans" font-size="9">Clicks</text>
+                <rect x="580" y="270" width="86" height="26" rx="6" fill="rgba(56,189,248,0.15)" stroke="#38bdf8" stroke-width="1"/>
+                <text x="623" y="284" text-anchor="middle" fill="#38bdf8" font-family="Sora" font-size="10" font-weight="600">3.74K clicks</text>
+                <rect x="674" y="270" width="96" height="26" rx="6" fill="rgba(139,92,246,0.15)" stroke="#8b5cf6" stroke-width="1"/>
+                <text x="722" y="284" text-anchor="middle" fill="#8b5cf6" font-family="Sora" font-size="10" font-weight="600">1.01M impr.</text>
+                <rect x="778" y="270" width="74" height="26" rx="6" fill="rgba(59,224,198,0.15)" stroke="#3be0c6" stroke-width="1"/>
+                <text x="815" y="284" text-anchor="middle" fill="#3be0c6" font-family="Sora" font-size="10" font-weight="600">Pos 9.3</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- S8: Japan Market Entry -->
+        <div class="slide" data-slide="8">
+          <div class="fade-group">
+            <div class="sl-market section-label">Market Entry</div>
+            <div class="kicker">October 2025 &middot; Tokyo</div>
+            <h2>Japan wasn't an accident. <span class="emphasis-am">It was a strategy.</span></h2>
+            <p class="subtitle">Three factors made Japan the right first international market for DocSmith.</p>
+            <div class="grid-3" style="margin-top:20px;">
+              <div class="card" style="border-top:3px solid var(--am);">
+                <h3 style="font-size:0.9rem; margin-bottom:8px;">The Door Opened</h3>
+                <p style="color:var(--dim); font-size:0.8rem; line-height:1.5;">Washington State's US-Japan tech delegation invited ArcBlock to represent American AI innovation. US official delegation to Japan IT Week Autumn 2025.</p>
+              </div>
+              <div class="card" style="border-top:3px solid var(--am);">
+                <h3 style="font-size:0.9rem; margin-bottom:8px;">Product-Market Fit</h3>
+                <p style="color:var(--dim); font-size:0.8rem; line-height:1.5;">Self-host (zero data egress &mdash; critical for JP enterprise). EN&#8596;JA bilingual from source. 12+ languages already built. Security-first architecture.</p>
+              </div>
+              <div class="card" style="border-top:3px solid var(--am);">
+                <h3 style="font-size:0.9rem; margin-bottom:8px;">Channel Fit</h3>
+                <p style="color:var(--dim); font-size:0.8rem; line-height:1.5;">JP enterprise buys through System Integrators. DocSmith's self-hosting + partner enablement docs = perfect SI delivery model. Not direct SaaS.</p>
+              </div>
+            </div>
+            <div class="card" style="margin-top:14px; text-align:center; padding:18px;">
+              <div style="display:flex; align-items:center; justify-content:center; gap:20px; flex-wrap:wrap;">
+                <span style="font-size:1.3rem;">&#x1F5FC;</span>
+                <span style="font-family:Sora; font-size:0.95rem; font-weight:600;">ArcBlock&#12391;AI&#12398;&#26410;&#26469;&#12434;&#27083;&#31689;&#12377;&#12427;</span>
+                <div style="display:flex; gap:8px;">
+                  <span style="font-size:0.75rem; padding:3px 10px; border:1px solid var(--ac); border-radius:16px; color:var(--ac);">DocSmith</span>
+                  <span style="font-size:0.75rem; padding:3px 10px; border:1px solid var(--pu); border-radius:16px; color:var(--pu);">WebSmith</span>
+                  <span style="font-size:0.75rem; padding:3px 10px; border:1px solid var(--cy); border-radius:16px; color:var(--cy);">ArcSphere</span>
+                </div>
+                <span style="font-size:0.75rem; color:var(--mut);">Stand 49-32</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- S9: Enterprise Validation — Three Use Cases -->
+        <div class="slide" data-slide="9">
+          <div class="fade-group">
+            <div class="sl-proof section-label">Proof</div>
+            <div class="kicker">Enterprise Validation</div>
+            <h2>Three enterprises. <span class="emphasis">Three different pitches.</span></h2>
+            <p class="subtitle">Same Knowledge Fabric narrative, tailored to each buyer's pain. The framing held across all three.</p>
+            <div class="grid-3" style="margin-top:20px;">
+              <div class="card" style="border-top:3px solid var(--cy);">
+                <div style="font-family:Sora; font-size:0.65rem; font-weight:700; color:var(--cy); text-transform:uppercase; letter-spacing:0.1em; margin-bottom:8px;">Yamato</div>
+                <div style="font-family:Sora; font-size:1.6rem; font-weight:700; color:var(--ac);">172K</div>
+                <div style="font-size:0.75rem; color:var(--mut); margin-bottom:10px;">employees</div>
+                <ul class="arrow-list" style="font-size:0.78rem;">
+                  <li>70% doc overhead cut</li>
+                  <li>Partner portals auto-generated</li>
+                  <li>Multi-division deployment</li>
+                </ul>
+              </div>
+              <div class="card" style="border-top:3px solid var(--pu);">
+                <div style="font-family:Sora; font-size:0.65rem; font-weight:700; color:var(--pu); text-transform:uppercase; letter-spacing:0.1em; margin-bottom:8px;">KDDI</div>
+                <div style="font-family:Sora; font-size:1.6rem; font-weight:700; color:var(--ac);">45K</div>
+                <div style="font-size:0.75rem; color:var(--mut); margin-bottom:10px;">employees</div>
+                <ul class="arrow-list" style="font-size:0.78rem;">
+                  <li>Unified AI governance + docs</li>
+                  <li>Automated compliance documentation</li>
+                  <li>Finance, energy, healthcare divisions</li>
+                </ul>
+              </div>
+              <div class="card" style="border-top:3px solid var(--am);">
+                <div style="font-family:Sora; font-size:0.65rem; font-weight:700; color:var(--am); text-transform:uppercase; letter-spacing:0.1em; margin-bottom:8px;">NEC</div>
+                <div style="font-family:Sora; font-size:1.6rem; font-weight:700; color:var(--ac);">12K</div>
+                <div style="font-size:0.75rem; color:var(--mut); margin-bottom:10px;">employees</div>
+                <ul class="arrow-list" style="font-size:0.78rem;">
+                  <li>50% doc time cut</li>
+                  <li>DX workflow integration</li>
+                  <li>Technical documentation at scale</li>
+                </ul>
+              </div>
+            </div>
+            <p class="footnote">Same narrative arc at each: "Your Knowledge Fabric is broken. Here's the silent tax. Here's how we re-weave it." Different numbers, different divisions, same story.</p>
+          </div>
+        </div>
+
+        <!-- S10: Capgemini POC — Quantified ROI -->
+        <div class="slide" data-slide="10">
+          <div class="fade-group">
+            <div class="sl-proof section-label">Proof</div>
+            <div class="kicker">Sales Proof Point</div>
+            <h2>Capgemini POC: <span class="emphasis">quantified everything</span>.</h2>
+            <p class="subtitle">90-day proof of concept with three measurement levers. Made the ROI tangible enough to close.</p>
+            <div class="grid-3" style="margin-top:20px;">
+              <div class="card" style="text-align:center;">
+                <div style="font-family:Sora; font-size:0.7rem; font-weight:700; color:var(--ac); text-transform:uppercase; margin-bottom:8px;">Lever 1</div>
+                <h3 style="font-size:0.95rem; margin-bottom:6px;">Localization</h3>
+                <div style="font-family:Sora; font-size:1.8rem; font-weight:700; color:var(--ac);">&lt;24h</div>
+                <div style="font-size:0.75rem; color:var(--mut);">per language (was weeks)</div>
+              </div>
+              <div class="card" style="text-align:center;">
+                <div style="font-family:Sora; font-size:0.7rem; font-weight:700; color:var(--ac); text-transform:uppercase; margin-bottom:8px;">Lever 2</div>
+                <h3 style="font-size:0.95rem; margin-bottom:6px;">Onboarding</h3>
+                <div style="font-family:Sora; font-size:1.8rem; font-weight:700; color:var(--ac);">-30-50%</div>
+                <div style="font-size:0.75rem; color:var(--mut);">time to productive</div>
+              </div>
+              <div class="card" style="text-align:center;">
+                <div style="font-family:Sora; font-size:0.7rem; font-weight:700; color:var(--ac); text-transform:uppercase; margin-bottom:8px;">Lever 3</div>
+                <h3 style="font-size:0.95rem; margin-bottom:6px;">Freshness / MTTR</h3>
+                <div style="font-family:Sora; font-size:1.8rem; font-weight:700; color:var(--ac);">&ge;95%</div>
+                <div style="font-size:0.75rem; color:var(--mut);">doc accuracy sustained</div>
+              </div>
+            </div>
+            <div class="grid-2" style="margin-top:14px;">
+              <div class="card" style="text-align:center;">
+                <div style="font-size:0.8rem; color:var(--mut); margin-bottom:6px;">Illustrative annual savings</div>
+                <div style="font-family:Sora; font-size:2.2rem; font-weight:700; color:var(--am);">$40K &ndash; $216K</div>
+                <div style="font-size:0.75rem; color:var(--mut);">per footprint, depending on team size</div>
+              </div>
+              <div class="card">
+                <h3 style="font-size:0.9rem; margin-bottom:8px;">What made this sellable</h3>
+                <ul class="arrow-list" style="font-size:0.8rem;">
+                  <li>Metrics scorecard with baselines (before/after)</li>
+                  <li>Runs in client repos, no egress, BYO keys</li>
+                  <li>Governance: diffs, lineage, freshness telemetry</li>
+                  <li>30-60 day negotiated pilots</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- S11: Pricing as Positioning -->
+        <div class="slide" data-slide="11">
+          <div class="fade-group">
+            <div class="sl-story section-label">Story</div>
+            <div class="kicker">Category Creation</div>
+            <h2>Pricing was a <span class="emphasis-am">positioning decision</span>, not a spreadsheet.</h2>
+            <p class="subtitle">Seat-based SaaS pricing gets you compared to every writing tool. Budget-based execution gets you into operating spend conversations.</p>
+            <div class="grid-2" style="margin-top:24px;">
+              <div class="card" style="border-top:3px solid var(--rd); opacity:0.7;">
+                <h3 style="font-size:0.9rem; margin-bottom:10px;">What we almost did</h3>
+                <ul class="arrow-list" style="font-size:0.82rem;">
+                  <li>Seats and subscriptions</li>
+                  <li>Tiered by repos / team size</li>
+                  <li>Feature-gated plans</li>
+                </ul>
+                <p style="color:var(--rd); font-size:0.78rem; margin-top:10px;">Gets you judged like a SaaS writing tool. Commodity comparison trap.</p>
+              </div>
+              <div class="card card-accent" style="border-top:3px solid var(--am);">
+                <h3 style="font-size:0.9rem; margin-bottom:10px;">What we're building toward</h3>
+                <ul class="arrow-list" style="font-size:0.82rem;">
+                  <li>Knowledge Fabric setup (one-time)</li>
+                  <li>Capabilities activation across surfaces</li>
+                  <li>Agent Fleet with daily budget / spend control</li>
+                  <li>Outcome-based add-ons, VAR overlay</li>
+                </ul>
+                <p style="color:var(--am); font-size:0.78rem; margin-top:10px;">Operating spend. ROI conversations. 70-90% margin. Category of one.</p>
+              </div>
+            </div>
+            <p class="footnote">Pricing evolution: tiered SaaS &rarr; pilot-negotiated (30-60 days) &rarr; budget-based execution. Each step moved us further from commodity.</p>
+          </div>
+        </div>
+
+        <!-- S12: What Worked / What Didn't -->
+        <div class="slide" data-slide="12">
+          <div class="fade-group">
+            <div class="kicker">Honest Retrospective</div>
+            <h2>What <span class="emphasis">worked</span>. What <span class="emphasis-rd">didn't</span>.</h2>
+            <div class="grid-2" style="margin-top:24px;">
+              <div class="card" style="border-left:3px solid var(--ac);">
+                <h3 style="color:var(--ac); margin-bottom:12px; font-size:0.95rem;">Worked</h3>
+                <ul class="checklist">
+                  <li><strong style="color:var(--tx);">Knowledge Fabric narrative</strong> &mdash; the unifying 0&rarr;1 arc that scaled from dev pitch to exec pitch to Japan</li>
+                  <li><strong style="color:var(--tx);">Incremental diff sync</strong> &mdash; not full regen. This was the technical proof that "living" was real, not marketing</li>
+                  <li><strong style="color:var(--tx);">Self-host / security</strong> &mdash; zero egress, BYO keys. Unlocked Japanese enterprise</li>
+                  <li><strong style="color:var(--tx);">Bilingual + SI model</strong> &mdash; EN&#8596;JA from source, SI delivery. Perfect JP channel fit</li>
+                  <li><strong style="color:var(--tx);">Quantifiable POC ROI</strong> &mdash; $40-216K savings. Metrics scorecard with baselines</li>
+                  <li><strong style="color:var(--tx);">Product as channel</strong> &mdash; showcase site + DocSmith Daily = SEO flywheel</li>
+                </ul>
+              </div>
+              <div class="card" style="border-left:3px solid var(--rd);">
+                <h3 style="color:var(--rd); margin-bottom:12px; font-size:0.95rem;">Tried &amp; Shifted</h3>
+                <ul class="checklist">
+                  <li><strong style="color:var(--tx);">Pure tech framing</strong> &mdash; "Never Write Docs Again" sounded like every other AI tool. Had to shift to business pain / asset story</li>
+                  <li><strong style="color:var(--tx);">Broad context management</strong> &mdash; started near agent memory / general context engineering. Too abstract. Narrowed to living docs</li>
+                  <li><strong style="color:var(--tx);">Overuse of "KnowledgeOps"</strong> &mdash; strong internal concept, too abstract for top-of-funnel. Simplified externally</li>
+                  <li><strong style="color:var(--tx);">Showing system internals</strong> &mdash; interesting to builders, distracting to users. Cut the tech theater</li>
+                  <li><strong style="color:var(--tx);">Live Document as separate product</strong> &mdash; better as a mode within DocSmith than its own category</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- S13: The Platform Moat -->
+        <div class="slide" data-slide="13">
+          <div class="fade-group">
+            <div class="kicker">Why It Compounds</div>
+            <h2>The moat isn't the AI. <span class="emphasis">It's the stack.</span></h2>
+            <div style="display:flex; gap:10px; margin-top:20px; flex-wrap:wrap;">
+              <div class="card" style="flex:1; min-width:130px; text-align:center; padding:18px 10px;">
+                <div style="font-size:1.2rem; margin-bottom:5px;">&#9881;</div>
+                <div style="font-family:Sora; font-size:0.75rem; font-weight:600;">Framework</div>
+                <div style="font-size:0.65rem; color:var(--mut);">Multi-agent TS</div>
+              </div>
+              <div class="card" style="flex:1; min-width:130px; text-align:center; padding:18px 10px;">
+                <div style="font-size:1.2rem; margin-bottom:5px;">&#9889;</div>
+                <div style="font-family:Sora; font-size:0.75rem; font-weight:600;">AIGNE Hub</div>
+                <div style="font-size:0.65rem; color:var(--mut);">AI gateway</div>
+              </div>
+              <div class="card card-accent" style="flex:1; min-width:130px; text-align:center; padding:18px 10px;">
+                <div style="font-size:1.2rem; margin-bottom:5px;">&#128218;</div>
+                <div style="font-family:Sora; font-size:0.75rem; font-weight:600; color:var(--ac);">DocSmith</div>
+                <div style="font-size:0.65rem; color:var(--dim);">Knowledge Fabric</div>
+              </div>
+              <div class="card" style="flex:1; min-width:130px; text-align:center; padding:18px 10px;">
+                <div style="font-size:1.2rem; margin-bottom:5px;">&#128272;</div>
+                <div style="font-family:Sora; font-size:0.75rem; font-weight:600;">DID + Blocklets</div>
+                <div style="font-size:0.65rem; color:var(--mut);">Identity &amp; deploy</div>
+              </div>
+              <div class="card" style="flex:1; min-width:130px; text-align:center; padding:18px 10px;">
+                <div style="font-size:1.2rem; margin-bottom:5px;">&#128176;</div>
+                <div style="font-family:Sora; font-size:0.75rem; font-weight:600;">Payment Kit</div>
+                <div style="font-size:0.65rem; color:var(--mut);">Budget ops</div>
+              </div>
+            </div>
+            <div class="card" style="margin-top:14px; padding:12px 20px;">
+              <div style="display:flex; gap:8px; align-items:center; justify-content:center; flex-wrap:wrap; font-size:0.7rem; color:var(--mut);">
+                <span>8 model adapters:</span>
+                <span style="padding:2px 8px; border:1px solid var(--bd); border-radius:4px;">OpenAI</span>
+                <span style="padding:2px 8px; border:1px solid var(--bd); border-radius:4px;">Anthropic</span>
+                <span style="padding:2px 8px; border:1px solid var(--bd); border-radius:4px;">Gemini</span>
+                <span style="padding:2px 8px; border:1px solid var(--bd); border-radius:4px;">Bedrock</span>
+                <span style="padding:2px 8px; border:1px solid var(--bd); border-radius:4px;">DeepSeek</span>
+                <span style="padding:2px 8px; border:1px solid var(--bd); border-radius:4px;">xAI</span>
+                <span style="padding:2px 8px; border:1px solid var(--bd); border-radius:4px;">Ollama</span>
+                <span style="padding:2px 8px; border:1px solid var(--bd); border-radius:4px;">OpenRouter</span>
+              </div>
+            </div>
+            <div style="margin-top:14px;">
+              <div class="big-quote" style="font-size:clamp(1rem, 1.8vw, 1.3rem);">Non-commodity answer: connected truth + governed workflows + agent runtime + identity rails + deployment flexibility + budgeted operations.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- S14: Where It Goes -->
+        <div class="slide" data-slide="14">
+          <div class="fade-group">
+            <div class="kicker">What's Next</div>
+            <h2>Three layers. <span class="emphasis">One operating model.</span></h2>
+            <div class="grid-3" style="margin-top:20px;">
+              <div class="card" style="border-top:3px solid var(--ac);">
+                <div class="phase-num">Layer 1</div>
+                <div class="phase-title">Knowledge Fabric</div>
+                <div class="phase-desc">Build the living source of truth. Connect code, specs, APIs. Maintain per commit.</div>
+              </div>
+              <div class="card" style="border-top:3px solid var(--pu);">
+                <div class="phase-num" style="color:var(--pu);">Layer 2</div>
+                <div class="phase-title">Capabilities</div>
+                <div class="phase-desc">Activate across surfaces: docs, web, launch, partner content. All governed.</div>
+              </div>
+              <div class="card" style="border-top:3px solid var(--am);">
+                <div class="phase-num" style="color:var(--am);">Layer 3</div>
+                <div class="phase-title">Agent Fleet + Budget</div>
+                <div class="phase-desc">Continuous execution. Human review. Spend control. Measurable output.</div>
+              </div>
+            </div>
+            <div style="margin-top:16px; display:flex; gap:12px; flex-wrap:wrap;">
+              <div class="card" style="flex:1; min-width:160px; text-align:center; padding:12px;">
+                <div style="font-family:Sora; font-size:0.7rem; font-weight:600; color:var(--cy);">Expanding</div>
+                <div style="font-size:0.78rem; color:var(--dim); margin-top:3px;">CodeSmith &middot; WebSmith &middot; ImageSmith</div>
+              </div>
+              <div class="card" style="flex:1; min-width:160px; text-align:center; padding:12px;">
+                <div style="font-family:Sora; font-size:0.7rem; font-weight:600; color:var(--cy);">Markets</div>
+                <div style="font-size:0.78rem; color:var(--dim); margin-top:3px;">Japan SI channel &rarr; APAC expansion</div>
+              </div>
+              <div class="card" style="flex:1; min-width:160px; text-align:center; padding:12px;">
+                <div style="font-family:Sora; font-size:0.7rem; font-weight:600; color:var(--cy);">Pricing</div>
+                <div style="font-size:0.78rem; color:var(--dim); margin-top:3px;">Budget-based &rarr; ADMnext embed &rarr; VAR overlay</div>
+              </div>
+            </div>
+            <p class="footnote">From academic abstraction (AFS paper, Dec 2025) &rarr; production-ready product with clear value arc. The marketing story is now as strong as the product.</p>
+          </div>
+        </div>
+
+        <!-- S15: The Line -->
+        <div class="slide" data-slide="15">
+          <div class="fade-group">
+            <div style="display:flex; flex-direction:column; align-items:center; text-align:center; gap:24px;">
+              <div class="kicker">The 0 &rarr; 1 GTM Story</div>
+              <div class="big-quote" style="border-left:none; text-align:center; max-width:800px; font-size:clamp(1.3rem, 2.8vw, 2rem);">
+                We didn't just build a product.<br>
+                We <span class="emphasis-rd">rewrote the story three times</span>,<br>
+                <span class="emphasis-am">entered a new market</span>,<br>
+                turned the product into <span class="emphasis">its own marketing channel</span>,<br>
+                and found the narrative that scales:<br><br>
+                <span style="font-size:1.1em; color:var(--tx);">One product truth. Every surface. Governed.</span>
+              </div>
+              <div style="display:flex; gap:24px; align-items:center; margin-top:8px;">
+                <div style="font-size:0.85rem; color:var(--dim);">Matt McKinney</div>
+                <div style="width:1px; height:20px; background:var(--bd2);"></div>
+                <div style="font-size:0.85rem; color:var(--dim);">CEO, AIGNE &middot; An ArcBlock Company</div>
+              </div>
+              <div style="display:flex; gap:14px; margin-top:4px;">
+                <span style="font-size:0.78rem; padding:5px 14px; border:1px solid var(--ac); border-radius:20px; color:var(--ac);">docsmith.aigne.io</span>
+                <span style="font-size:0.78rem; padding:5px 14px; border:1px solid var(--bd); border-radius:20px; color:var(--mut);">aigne.io</span>
+                <span style="font-size:0.78rem; padding:5px 14px; border:1px solid var(--bd); border-radius:20px; color:var(--mut);">github.com/AIGNE-io</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <nav class="nav">
+        <div class="nav-dots" id="dots"></div>
+        <div class="nav-count"><span id="cur">1</span> / <span id="tot">15</span></div>
+        <div class="nav-arrows">
+          <button id="prev" aria-label="Previous slide">&#8592;</button>
+          <button id="next" aria-label="Next slide">&#8594;</button>
+        </div>
+      </nav>
+    </div>
+
+    <script>
+      const slides = document.querySelectorAll('.slide');
+      const total = slides.length;
+      let current = 0;
+
+      const dotsContainer = document.getElementById('dots');
+      for (let i = 0; i < total; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'nav-dot' + (i === 0 ? ' active' : '');
+        dot.addEventListener('click', () => go(i));
+        dotsContainer.appendChild(dot);
+      }
+
+      function go(n) {
+        if (n < 0 || n >= total) return;
+        slides[current].classList.remove('active');
+        dotsContainer.children[current].classList.remove('active');
+        current = n;
+        slides[current].classList.add('active');
+        dotsContainer.children[current].classList.add('active');
+        document.getElementById('cur').textContent = current + 1;
+      }
+
+      document.getElementById('prev').addEventListener('click', () => go(current - 1));
+      document.getElementById('next').addEventListener('click', () => go(current + 1));
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); go(current + 1); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); go(current - 1); }
+        if (e.key === 'Home') { e.preventDefault(); go(0); }
+        if (e.key === 'End') { e.preventDefault(); go(total - 1); }
+      });
+
+      let touchStartX = 0;
+      document.addEventListener('touchstart', (e) => { touchStartX = e.touches[0].clientX; });
+      document.addEventListener('touchend', (e) => {
+        const diff = touchStartX - e.changedTouches[0].clientX;
+        if (Math.abs(diff) > 50) { diff > 0 ? go(current + 1) : go(current - 1); }
+      });
+    </script>
+  </body>
+</html>
